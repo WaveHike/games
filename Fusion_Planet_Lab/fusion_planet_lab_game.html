@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>融合星球实验室 · Fusion Planet Lab</title>
+<style>
+:root{
+  --bg:#090d20;--panel:rgba(20,28,58,.88);--panel2:rgba(29,39,77,.78);
+  --line:rgba(154,177,255,.18);--text:#f4f6ff;--muted:#aab5d7;
+  --cyan:#68e2e8;--violet:#a88cff;--gold:#ffd77a;--pink:#ff8db7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 5%,rgba(90,85,190,.28),transparent 32%),
+    radial-gradient(ellipse at 90% 20%,rgba(35,161,190,.18),transparent 28%),
+    radial-gradient(ellipse at 50% 100%,rgba(107,60,170,.22),transparent 38%),var(--bg);
+  overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 60%),radial-gradient(1px 1px at 90px 80px,#a9dfff 50%,transparent 60%),radial-gradient(1px 1px at 160px 140px,#fff 50%,transparent 60%);
+  background-size:220px 190px;z-index:0
+}
+.wrap{width:min(1180px,94vw);margin:0 auto;padding:25px 0 40px;position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#796bff,#42cbd5);box-shadow:0 8px 30px #5d63e955}
+.brand h1{font-size:19px;letter-spacing:1px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px;margin-top:3px}
+.stats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:rgba(21,30,62,.82);border:1px solid var(--line);padding:9px 13px;border-radius:13px;min-width:88px;text-align:center}
+.stat span{display:block;color:var(--muted);font-size:10px}
+.stat strong{font-size:18px;color:var(--gold);font-variant-numeric:tabular-nums}
+.hero{border:1px solid var(--line);border-radius:22px;padding:22px 25px;margin-bottom:17px;background:linear-gradient(110deg,rgba(81,75,160,.34),rgba(20,112,142,.16)),var(--panel);position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:7%;top:-32px;font-size:140px;color:#ffffff0b;transform:rotate(15deg)}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:800}
+.hero h2{font-size:clamp(23px,4vw,32px);margin:8px 0 7px}
+.hero p{margin:0;color:#c2cbe5;font-size:13px;line-height:1.7;max-width:680px}
+.hero b{color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.9fr);gap:17px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 15px 45px #0002;backdrop-filter:blur(10px)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panel-head h3{font-size:15px;margin:0}
+.panel-head small{color:var(--muted);font-size:11px}
+.orders{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:17px}
+.order{padding:12px 10px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--line);min-height:126px;position:relative}
+.order.active{border-color:#7ddfe5aa;background:linear-gradient(145deg,#2b536777,#29265b66);box-shadow:inset 0 0 20px #5bd6dc12}
+.order.done{opacity:.62;border-color:#7ee4b588}
+.order .num{font-size:10px;color:var(--muted);letter-spacing:1px}
+.order .emoji{font-size:27px;margin:7px 0 3px}
+.order strong{font-size:13px;display:block}
+.order .status{font-size:10px;color:var(--muted);margin-top:5px}
+.order.done .status{color:#8ff0bd}
+.hint{font-size:11px;color:#d9d4ff;line-height:1.55;margin-top:7px;display:none}
+.hint.show{display:block}
+.btn-link{border:0;background:none;color:var(--cyan);font-size:11px;cursor:pointer;padding:5px 0}
+.bench{padding:17px;border-radius:17px;background:linear-gradient(135deg,rgba(76,83,156,.24),rgba(29,111,130,.14));border:1px solid #7f9cff2b}
+.bench-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.bench-title strong{font-size:14px}
+.bench-title span{font-size:11px;color:var(--muted)}
+.slots{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:10px}
+.slot{min-height:105px;border:1px dashed #8da6e477;border-radius:15px;background:#0b1431aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:11px;transition:.2s}
+.slot.filled{border-style:solid;border-color:#68e2e8aa;background:#183c55aa;color:var(--text)}
+.slot .big{font-size:32px}
+.plus{text-align:center;color:var(--violet);font-size:23px;font-weight:300}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button{font:inherit}
+.primary,.secondary,.deliver,.restart{border:0;border-radius:12px;padding:11px 16px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s}
+.primary{background:linear-gradient(100deg,#69e2e5,#8e9bff);color:#10152c;flex:1;box-shadow:0 7px 20px #5ed5e533}
+.secondary{background:#ffffff0d;border:1px solid var(--line);color:#d9e1ff}
+.deliver{background:linear-gradient(100deg,#ffd77a,#ffab8e);color:#30203a;flex:1}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.result{margin-top:12px;min-height:42px;padding:10px 12px;border-radius:12px;background:#0b1431aa;border:1px solid #8e9bff22;color:#b9c5e8;font-size:12px;line-height:1.55}
+.result.good{border-color:#73e3bf55;color:#aaf4d4}
+.result.bad{border-color:#ff8eae55;color:#ffc0d0}
+.inventory-panel{margin-top:17px}
+.inventory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.item{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:13px;padding:10px 4px 8px;min-height:82px;text-align:center;cursor:pointer;position:relative;transition:.16s;user-select:none}
+.item:hover{transform:translateY(-2px);border-color:#8c9eff99}
+.item.selected{border:1px solid var(--cyan);background:#1b536377;box-shadow:0 0 0 2px #68e2e822}
+.item.locked{opacity:.25;cursor:not-allowed;filter:grayscale(1)}
+.item .emoji{font-size:25px;display:block;margin-bottom:4px}
+.item .name{font-size:11px;white-space:nowrap}
+.item .qty{position:absolute;right:5px;top:4px;font-size:9px;color:var(--gold)}
+.item .infinite{position:absolute;right:5px;top:4px;font-size:9px;color:var(--cyan)}
+.legend{font-size:10px;color:var(--muted);margin-top:9px}
+.side{display:flex;flex-direction:column;gap:17px}
+.progress-wrap{height:7px;border-radius:9px;background:#ffffff12;overflow:hidden;margin:4px 0 14px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#64e0df,#a88cff);border-radius:9px;transition:width .35s}
+.recipe-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recipe{border:1px solid var(--line);border-radius:12px;padding:9px;background:#ffffff06;display:flex;align-items:center;gap:7px;font-size:11px;color:#dbe3ff}
+.recipe .r-emoji{font-size:18px}
+.recipe.hidden{color:#7682a7;justify-content:center;border-style:dashed}
+.log{display:flex;flex-direction:column;gap:8px;max-height:190px;overflow:auto}
+.log-entry{font-size:11px;line-height:1.5;color:#c3cce7;padding:8px 10px;border-left:2px solid #8e9bff66;background:#ffffff05;border-radius:0 8px 8px 0}
+.log-entry b{color:var(--cyan)}
+.log-entry.muted{color:#8793b8}
+.footer-note{color:#8290b9;font-size:10px;line-height:1.6;margin-top:16px;text-align:center}
+.overlay{position:fixed;inset:0;background:#050817d9;display:none;align-items:center;justify-content:center;padding:20px;z-index:5;backdrop-filter:blur(8px)}
+.overlay.show{display:flex}
+.modal{width:min(430px,100%);background:linear-gradient(145deg,#252b59,#101a37);border:1px solid #9daaff55;border-radius:23px;padding:28px;text-align:center;box-shadow:0 25px 90px #0009}
+.modal .symbol{font-size:55px}
+.modal h2{font-size:25px;margin:10px 0}
+.modal p{color:#c1cbe7;font-size:13px;line-height:1.7}
+.restart{background:linear-gradient(100deg,#69e2e5,#a88cff);color:#11152b;margin-top:8px;padding:12px 24px}
+.toast{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){.wrap{width:93vw;padding-top:15px}.brand h1{font-size:15px}.logo{width:40px;height:40px}.stat{min-width:66px;padding:7px}.stat strong{font-size:15px}.hero{padding:18px}.orders{gap:6px}.order{padding:9px 7px;min-height:120px}.order strong{font-size:11px}.inventory{grid-template-columns:repeat(3,1fr)}.side{display:flex}.slots{gap:6px}.slot{min-height:92px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🪐</div>
+      <div><h1>融合星球实验室</h1><small>FUSION PLANET LAB</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>剩余实验次数</span><strong id="energy">10</strong></div>
+      <div class="stat"><span>创造积分</span><strong id="score">0</strong></div>
+      <div class="stat"><span>已完成订单</span><strong id="doneCount">0/3</strong></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">WELCOME, CREATOR ✦</div>
+    <h2>两种力量相遇，创造全新世界。</h2>
+    <p>欢迎来到宇宙边缘的融合实验室！选择两种元素进行融合，发现隐藏配方，完成星球居民的委托。<b>每一次组合，都可能带来意想不到的变化。</b></p>
+  </section>
+
+  <main class="layout">
+    <section>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🎯 星球委托</h3>
+          <small>按顺序完成 3 个创造任务</small>
+        </div>
+        <div class="orders" id="orders"></div>
+
+        <div class="bench">
+          <div class="bench-title">
+            <strong>⚗️ 双元素融合台</strong>
+            <span>从下方材料库选择两种材料</span>
+          </div>
+          <div class="slots">
+            <div class="slot" id="slot0"><span class="big">＋</span><span>选择第一种元素</span></div>
+            <div class="plus">✦</div>
+            <div class="slot" id="slot1"><span class="big">＋</span><span>选择第二种元素</span></div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="fuseBtn" disabled>✨ 开始融合</button>
+            <button class="secondary" id="clearBtn">清空选择</button>
+            <button class="deliver" id="deliverBtn" disabled>📦 交付当前订单</button>
+          </div>
+          <div class="result" id="result">先从材料库选择两种元素。基础元素可以重复使用，融合产物会进入你的材料库。</div>
+        </div>
+
+        <div class="inventory-panel">
+          <div class="panel-head">
+            <h3>🧪 我的材料库</h3>
+            <small>点击材料放入融合台</small>
+          </div>
+          <div class="inventory" id="inventory"></div>
+          <div class="legend">∞ 基础元素（可重复使用）　·　数字表示融合产物库存数量</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>📖 融合图鉴</h3>
+          <small id="discoveryCount">0 / 11 已发现</small>
+        </div>
+        <div class="progress-wrap"><div class="progress" id="discoveryProgress"></div></div>
+        <div class="recipe-list" id="recipeList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>✨ 创造日志</h3>
+          <small>实验室实时记录</small>
+        </div>
+        <div class="log" id="log">
+          <div class="log-entry muted">实验室启动成功。等待第一次融合实验……</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>💡 游戏规则</h3></div>
+        <div style="font-size:12px;line-height:1.8;color:#bdc8e6">
+          1. 点击材料库中的两种元素，放入融合台。<br>
+          2. 点击「开始融合」，正确组合会生成新材料。<br>
+          3. 融合产物可以继续与其他元素组合，形成连锁创造。<br>
+          4. 找到订单要求的物品后，点击「交付当前订单」。<br>
+          5. 你有 <b style="color:#ffd77a">10 次实验机会</b>，合理规划，完成全部委托！
+        </div>
+      </div>
+    </aside>
+  </main>
+  <div class="footer-note">FUSION PLANET LAB · 融合不是简单相加，而是创造新的可能。<br>提示：点亮融合图鉴，探索更多隐藏配方！</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="symbol" id="modalSymbol">🌌</div>
+    <h2 id="modalTitle">星球创造成功！</h2>
+    <p id="modalText">你完成了所有委托。</p>
+    <button class="restart" onclick="restartGame()">再玩一次</button>
+  </div>
+</div>
+
+<script>
+const items = {
+  fire:{name:"火焰",emoji:"🔥",base:true},
+  water:{name:"水滴",emoji:"💧",base:true},
+  earth:{name:"土壤",emoji:"🪨",base:true},
+  wind:{name:"微风",emoji:"🌬️",base:true},
+  seed:{name:"种子",emoji:"🌱",base:true},
+  steam:{name:"蒸汽",emoji:"♨️"},
+  cloud:{name:"云朵",emoji:"☁️"},
+  lava:{name:"熔岩",emoji:"🌋"},
+  obsidian:{name:"黑曜石",emoji:"🖤"},
+  sprout:{name:"幼苗",emoji:"🌿"},
+  forest:{name:"森林",emoji:"🌳"},
+  rain:{name:"雨滴",emoji:"🌧️"},
+  mud:{name:"泥浆",emoji:"🟤"},
+  lightning:{name:"闪电",emoji:"⚡"},
+  storm:{name:"雷暴",emoji:"⛈️"},
+  rainbow:{name:"彩虹",emoji:"🌈"}
+};
+const recipes = [
+  {a:"fire",b:"water",out:"steam",desc:"火焰 + 水滴"},
+  {a:"steam",b:"wind",out:"cloud",desc:"蒸汽 + 微风"},
+  {a:"fire",b:"earth",out:"lava",desc:"火焰 + 土壤"},
+  {a:"lava",b:"water",out:"obsidian",desc:"熔岩 + 水滴"},
+  {a:"seed",b:"earth",out:"sprout",desc:"种子 + 土壤"},
+  {a:"sprout",b:"water",out:"forest",desc:"幼苗 + 水滴"},
+  {a:"water",b:"wind",out:"rain",desc:"水滴 + 微风"},
+  {a:"water",b:"earth",out:"mud",desc:"水滴 + 土壤"},
+  {a:"fire",b:"wind",out:"lightning",desc:"火焰 + 微风"},
+  {a:"cloud",b:"lightning",out:"storm",desc:"云朵 + 闪电"},
+  {a:"rain",b:"fire",out:"rainbow",desc:"雨滴 + 火焰"}
+];
+const orders = [
+  {target:"cloud",title:"云端邮局",desc:"为天空居民造一朵云",hint:"先让水滴与火焰相遇，再让产生的蒸汽遇见微风。"},
+  {target:"obsidian",title:"黑曜石工坊",desc:"打造一块黑曜石",hint:"火焰与土壤先融合成熔岩，再让熔岩遇见水滴。"},
+  {target:"forest",title:"绿色星球计划",desc:"创造一片森林",hint:"让种子在土壤中发芽，再用水滴滋养幼苗。"}
+];
+let energy,score,qty,discovered,selected,orderIndex,logEntries,finished;
+
+function key(a,b){return [a,b].sort().join("+")}
+const recipeMap = Object.fromEntries(recipes.map(r=>[key(r.a,r.b),r]));
+
+function restartGame(){
+  energy=10;score=0;qty={};discovered=new Set();selected=[null,null];orderIndex=0;finished=false;
+  logEntries=[{html:"实验室启动成功。五种基础元素已就位，开始创造吧！",muted:true}];
+  document.getElementById("overlay").classList.remove("show");
+  render();
+}
+function addLog(html,muted=false){
+  logEntries.unshift({html,muted});
+  logEntries=logEntries.slice(0,12);
+}
+function available(id){return items[id].base || (qty[id]||0)>0}
+function selectItem(id){
+  if(!available(id)||finished)return;
+  if(selected[0]===id){selected[0]=selected[1];selected[1]=null;}
+  else if(selected[1]===id){selected[1]=null;}
+  else if(!selected[0])selected[0]=id;
+  else if(!selected[1])selected[1]=id;
+  else {selected=[id,null];}
+  render();
+}
+function consume(id){
+  if(!items[id].base){qty[id]=(qty[id]||0)-1;if(qty[id]<=0)delete qty[id];}
+}
+function fuse(){
+  if(!selected[0]||!selected[1]||energy<=0||finished)return;
+  const [a,b]=selected;
+  if(a===b && !items[a].base && (qty[a]||0)<2){
+    showResult("材料数量不足：融合两个相同产物需要至少 2 个。","bad");return;
+  }
+  energy--;
+  const recipe=recipeMap[key(a,b)];
+  if(!recipe){
+    score=Math.max(0,score-0);
+    addLog(`❌ <b>${items[a].name} + ${items[b].name}</b>：暂未发现有效配方。`);
+    showResult("融合失败！这两种元素暂时没有产生稳定的新物质。再试试不同组合。","bad");
+  }else{
+    consume(a);consume(b);
+    qty[recipe.out]=(qty[recipe.out]||0)+1;
+    discovered.add(recipe.out);
+    score+=15;
+    const out=items[recipe.out];
+    addLog(`✨ <b>${items[a].name} + ${items[b].name} = ${out.name}</b>！成功发现新配方。`);
+    showResult(`${out.emoji} 融合成功！${items[a].name} + ${items[b].name} = <b>${out.name}</b>。新材料已放入库存！`,"good");
+  }
+  selected=[null,null];
+  render();
+  checkEnd();
+}
+function deliver(){
+  if(orderIndex>=orders.length||finished)return;
+  const target=orders[orderIndex].target;
+  if((qty[target]||0)<=0)return;
+  qty[target]--;
+  if(qty[target]<=0)delete qty[target];
+  score+=100;
+  addLog(`📦 <b>${items[target].name}</b> 已交付「${orders[orderIndex].title}」，获得 100 积分！`);
+  orderIndex++;
+  selected=[null,null];
+  if(orderIndex===orders.length){
+    finished=true;
+    render();
+    document.getElementById("modalSymbol").textContent="🏆";
+    document.getElementById("modalTitle").textContent="星球创造大师！";
+    document.getElementById("modalText").textContent=`太棒了！你完成了全部 3 项委托，最终获得 ${score} 分，并发现了 ${discovered.size} 种融合配方。你的创造让这颗星球焕发了生机！`;
+    document.getElementById("overlay").classList.add("show");
+    return;
+  }
+  render();
+  checkEnd();
+}
+function checkEnd(){
+  if(finished)return;
+  if(energy<=0){
+    const target=orders[orderIndex]?.target;
+    if(!target || (qty[target]||0)<=0){
+      finished=true;
+      document.getElementById("modalSymbol").textContent="🪫";
+      document.getElementById("modalTitle").textContent="实验能量耗尽";
+      document.getElementById("modalText").textContent=`本轮获得 ${score} 分，完成 ${orderIndex}/3 项委托。调整融合策略，再挑战一次吧！`;
+      document.getElementById("overlay").classList.add("show");
+    }
+  }
+}
+function showResult(text,type){
+  const el=document.getElementById("result");
+  el.innerHTML=text;el.className="result "+(type||"");el.classList.remove("toast");void el.offsetWidth;el.classList.add("toast");
+}
+function render(){
+  document.getElementById("energy").textContent=energy;
+  document.getElementById("score").textContent=score;
+  document.getElementById("doneCount").textContent=`${orderIndex}/3`;
+  document.getElementById("fuseBtn").disabled=!(selected[0]&&selected[1])||energy<=0||finished;
+  document.getElementById("clearBtn").disabled=finished;
+  const current=orders[orderIndex];
+  document.getElementById("deliverBtn").disabled=!current||(qty[current.target]||0)<=0||finished;
+  document.getElementById("deliverBtn").textContent=current?`📦 交付「${items[current.target].name}」`:"订单已全部完成";
+
+  document.getElementById("slot0").innerHTML=selected[0]?`<span class="big">${items[selected[0]].emoji}</span><b>${items[selected[0]].name}</b><span>第一种元素</span>`:`<span class="big">＋</span><span>选择第一种元素</span>`;
+  document.getElementById("slot1").innerHTML=selected[1]?`<span class="big">${items[selected[1]].emoji}</span><b>${items[selected[1]].name}</b><span>第二种元素</span>`:`<span class="big">＋</span><span>选择第二种元素</span>`;
+  document.getElementById("slot0").className="slot "+(selected[0]?"filled":"");
+  document.getElementById("slot1").className="slot "+(selected[1]?"filled":"");
+
+  const orderEl=document.getElementById("orders");
+  orderEl.innerHTML=orders.map((o,i)=>{
+    const done=i<orderIndex,active=i===orderIndex;
+    return `<div class="order ${done?"done":active?"active":""}">
+      <div class="num">MISSION 0${i+1}</div>
+      <div class="emoji">${done?"✅":items[o.target].emoji}</div>
+      <strong>${o.title}</strong>
+      <div class="status">${done?"已完成":active?"进行中 · "+o.desc:"等待解锁"}</div>
+      ${active?`<button class="btn-link" onclick="toggleHint(${i})">查看线索　＋</button><div class="hint" id="hint${i}">${o.hint}</div>`:""}
+    </div>`;
+  }).join("");
+
+  const inv=document.getElementById("inventory");
+  const ids=Object.keys(items);
+  inv.innerHTML=ids.map(id=>{
+    const it=items[id],count=qty[id]||0,locked=!it.base&&count===0;
+    return `<div class="item ${locked?"locked":""} ${selected.includes(id)?"selected":""}" data-id="${id}">
+      <span class="${it.base?"infinite":"qty"}">${it.base?"∞":(count>0?"×"+count:"")}</span>
+      <span class="emoji">${it.emoji}</span><span class="name">${it.name}</span>
+    </div>`;
+  }).join("");
+  inv.querySelectorAll(".item").forEach(el=>el.addEventListener("click",()=>selectItem(el.dataset.id)));
+
+  document.getElementById("discoveryCount").textContent=`${discovered.size} / ${recipes.length} 已发现`;
+  document.getElementById("discoveryProgress").style.width=(discovered.size/recipes.length*100)+"%";
+  const discoveredRecipes=recipes.filter(r=>discovered.has(r.out));
+  const hiddenCount=recipes.length-discoveredRecipes.length;
+  document.getElementById("recipeList").innerHTML=discoveredRecipes.map(r=>`<div class="recipe"><span class="r-emoji">${items[r.a].emoji}</span>＋<span class="r-emoji">${items[r.b].emoji}</span> → <b>${items[r.out].emoji}${items[r.out].name}</b></div>`).join("")+
+    Array.from({length:hiddenCount},()=>`<div class="recipe hidden">✦ 未知配方 ✦</div>`).join("");
+  document.getElementById("log").innerHTML=logEntries.map(l=>`<div class="log-entry ${l.muted?"muted":""}">${l.html}</div>`).join("");
+}
+function toggleHint(i){
+  const el=document.getElementById("hint"+i);
+  if(el)el.classList.toggle("show");
+}
+document.getElementById("fuseBtn").addEventListener("click",fuse);
+document.getElementById("clearBtn").addEventListener("click",()=>{selected=[null,null];render();});
+document.getElementById("deliverBtn").addEventListener("click",deliver);
+restartGame();
+</script>
+</body>
+</html>
