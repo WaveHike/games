@@ -1,0 +1,30 @@
+<template name="board">
+  <view class="board">
+    <view class="square">
+      <view class="axis-x">
+        <text wx:for="{{lines}}" wx:key="id">{{item.letter}}</text>
+      </view>
+      <view class="axis-y">
+        <text wx:for="{{lines}}" wx:key="id">{{item.number}}</text>
+      </view>
+      <view class="playfield">
+        <view class="grid-ink">
+          <block wx:for="{{lines}}" wx:key="id">
+            <view class="line horizontal" style="top:{{item.position}}"></view>
+            <view class="line vertical" style="left:{{item.position}}"></view>
+          </block>
+        </view>
+        <view wx:for="{{rows}}" wx:key="id" wx:for-item="row" class="grid-row">
+          <view wx:for="{{row.cells}}" wx:key="id" class="point"
+            data-index="{{item.id}}" bindtap="onPoint">
+            <view wx:if="{{item.star}}" class="star"></view>
+            <view wx:if="{{item.color}}" class="stone {{item.color === 1 ? 'obsidian' : 'shell'}} {{item.win ? 'winning' : ''}}">
+              <view wx:if="{{item.last}}" class="last-mark"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</template>

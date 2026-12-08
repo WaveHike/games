@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/game/game",
+    "pages/online/online"
+  ],
+  "window": {
+    "navigationBarTitleText": "同屏对弈",
+    "navigationBarBackgroundColor": "#F7F6F2",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F6F2"
+  },
+  "sitemapLocation": "sitemap.json"
+}

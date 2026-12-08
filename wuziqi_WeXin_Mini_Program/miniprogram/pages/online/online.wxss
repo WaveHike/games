@@ -1,0 +1,7 @@
+@import "../game/game.wxss";
+.room-meta { display: flex; justify-content: space-between; font-size: 14px; padding: 16px 0; border-top: 1px solid #d9d7ce; margin-top: 16px; }
+.net-error, .instruction { display: block; font-size: 13px; line-height: 1.6; margin: 12px 0; }
+.instruction { color: #62645c; }
+.net-error { color: #884b35; overflow-wrap: anywhere; }
+.room-input { padding: 10px; border: 1px solid #c7c7ba; border-radius: 4px; background: #faf9f5; letter-spacing: 2px; }
+.lobby .primary { margin-left: 0; }

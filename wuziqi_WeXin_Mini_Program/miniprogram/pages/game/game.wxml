@@ -1,0 +1,56 @@
+<import src="../../utils/board.wxml" />
+<view class="screen">
+  <view class="masthead">
+    <view class="title-block">
+      <view class="title-line" aria-label="五子棋，加油！">
+        <text class="title">五子棋</text>
+        <view class="matchup">
+          <text class="versus">加油！</text>
+        </view>
+      </view>
+      <text class="rules">十五路棋盘 · 每手 30 秒</text>
+    </view>
+    <view class="header-tools">
+      <view class="round"><text class="round-dot"></text>第 {{round}} 局</view>
+      <button class="music-toggle {{musicState === 'playing' ? 'music-on' : ''}}" bindtap="onToggleMusic"
+        hover-class="pressed">{{musicState === 'playing' ? '♫ 暂停音乐' : (musicState === 'loading' ? '正在载入…' : (musicState === 'failed' ? '重试音乐' : '♫ 播放音乐'))}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{musicError}}" class="audio-error" aria-live="polite">{{musicError}}</view>
+  <view class="players">
+    <view class="player">
+      <view class="sample obsidian"></view>
+      <view><text class="name">黑方</text><text class="role">先手</text></view>
+    </view>
+    <view class="player">
+      <view class="sample shell"></view>
+      <view><text class="name">白方</text><text class="role">后手</text></view>
+    </view>
+  </view>
+
+  <template is="board" data="{{rows: rows, lines: lines}}" />
+  <view class="game-info">
+    <view aria-live="polite" class="status {{phase === 'won' || phase === 'timeout' ? 'victory' : ''}}">
+      <view wx:if="{{focus}}" class="turn-piece {{focus === 1 ? 'obsidian' : 'shell'}}"></view>
+      <text>{{hint}}</text>
+      <text wx:if="{{phase === 'playing'}}" class="clock {{seconds > 5 ? '' : 'urgent'}}">{{seconds}} 秒</text>
+    </view>
+    <view class="metadata">
+      <text>{{count}} 手</text><view class="divider"></view><text>末手 {{lastLabel}}</text>
+    </view>
+  </view>
+  <view wx:if="{{confirming}}" class="confirm">
+    <text class="prompt">重新开局将清空当前棋局。</text>
+    <view class="actions">
+      <button class="secondary" bindtap="onCancel" hover-class="pressed">继续本局</button>
+      <button class="primary" bindtap="onConfirm" hover-class="pressed">确认重开</button>
+    </view>
+  </view>
+  <view wx:else="" class="actions">
+    <button class="secondary" disabled="{{!canUndo}}" bindtap="onUndo" hover-class="pressed">悔棋</button>
+    <button class="primary" bindtap="onPrimary" hover-class="pressed"
+      disabled="{{emptyRound}}">{{phase === 'ready' ? '开始对弈' : (phase === 'playing' ? '重新开局' : '再来一局')}}</button>
+  </view>
+  <button wx:if="{{phase !== 'playing'}}" class="online-link" bindtap="openOnline">双手机对战 · 创建或加入房间</button>
+</view>

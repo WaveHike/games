@@ -1,0 +1,44 @@
+<import src="../../utils/board.wxml" />
+<view class="screen">
+  <view class="masthead">
+    <view class="title-block">
+      <view class="title-line"><text class="title">五子棋</text><view class="matchup"><text>Mr L</text><text class="versus">vs</text><text>Mr C</text></view></view>
+      <text class="rules">双手机对战 · 每手 30 秒</text>
+    </view>
+    <button class="music-toggle" bindtap="onToggleMusic">{{musicState === 'playing' ? '♫ 暂停音乐' : (musicState === 'loading' ? '载入中…' : '♫ 播放音乐')}}</button>
+  </view>
+  <view wx:if="{{musicError}}" class="audio-error">{{musicError}}</view>
+  <view wx:if="{{error}}" class="net-error" aria-live="polite">{{error}}</view>
+  <view wx:if="{{!code}}" class="lobby">
+    <view class="actions"><button class="primary" disabled="{{busy}}" bindtap="createRoom">创建房间</button></view>
+    <text class="instruction">已有房间？输入好友给你的 8 位房间号。</text>
+    <input class="room-input" type="number" maxlength="8" value="{{input}}" placeholder="8 位房间号" bindinput="onInput" confirm-type="done" bindconfirm="joinRoom" />
+    <view class="actions"><button class="secondary" disabled="{{busy}}" bindtap="joinRoom">加入房间</button></view>
+  </view>
+  <block wx:else="">
+    <view class="room-meta"><text selectable="true">房间 {{code}}</text><text wx:if="{{role}}">第 {{round}} 局 · 你执{{role === 1 ? '黑' : '白'}}</text></view>
+    <view wx:if="{{!role}}" class="instruction">正在恢复棋局…</view>
+    <view wx:if="{{phase === 'waiting'}}" class="instruction">把房间号告诉好友。好友加入后，黑方先行。</view>
+    <block wx:if="{{role}}">
+      <template is="board" data="{{rows: rows, lines: lines}}" />
+      <view class="game-info"><view class="status"><text>{{hint}}</text><text wx:if="{{phase === 'playing'}}" class="clock {{seconds > 5 ? '' : 'urgent'}}">{{seconds}} 秒</text></view>
+        <text class="metadata">{{count}} 手 · 末手 {{lastLabel}}</text></view>
+      <block wx:if="{{showGameActions}}">
+        <block wx:if="{{proposal}}">
+          <text class="instruction">{{proposal.by === role ? '已请求' : '对方请求'}}{{proposalText}}</text>
+          <view wx:if="{{proposal.by !== role}}" class="actions"><button class="secondary" disabled="{{busy}}" data-action="decline" bindtap="onAction">拒绝</button>
+            <button class="primary" disabled="{{busy}}" data-action="accept" bindtap="onAction">同意</button></view>
+        </block>
+        <view wx:else="" class="actions"><button class="secondary" disabled="{{busy || !count}}" data-action="undo" bindtap="onAction">申请悔棋</button>
+          <button class="primary" disabled="{{busy}}" data-action="restart" bindtap="onAction">申请重开</button></view>
+      </block>
+    </block>
+    <button wx:if="{{phase === 'closed'}}" class="online-link" bindtap="lobby">返回房间大厅</button>
+    <block wx:elif="{{confirmLeave}}">
+      <text class="instruction">退出将关闭双方的房间。</text>
+      <view class="actions"><button class="secondary" bindtap="cancelLeave">继续留在房间</button><button class="primary" disabled="{{busy}}" bindtap="leave">确认退出</button></view>
+    </block>
+    <button wx:elif="{{role}}" class="online-link" bindtap="askLeave">退出房间</button>
+    <button wx:else="" class="online-link" bindtap="lobby">返回大厅</button>
+  </block>
+</view>
